@@ -19,9 +19,10 @@ It aims to add the support for extended types from the MessagePack specification
 == Serializing to Extended Types
 
 === Low-level serialization
-By default, when a +MessagePack::Packer+ instance is requested to pack an object of an unknown class, it will delegate the packing to the object's +to_msgpack+ method.
 
-To be packable, the object needs to respond to the +to_msgpack+ method.
+By default, when a <tt>MessagePack::Packer</tt> instance is requested to pack an object of an unknown class, it will delegate the packing to the object's <tt>to_msgpack</tt> method.
+
+To be packable, the object needs to respond to the <tt>to_msgpack</tt> method.
 
 For example:
 
@@ -37,13 +38,13 @@ For example:
 will use extended type number 22 for packing instances of MyClass class.
 In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of MyClass.
 
-+MessagePack::ExtType.pack+ hides the low level details of the +MessagePack::Packer+ and +MessagePack::Buffer+ from the user.
+<tt>MessagePack::ExtType.pack</tt> hides the low level details of the <tt>MessagePack::Packer</tt> and <tt>MessagePack::Buffer</tt> from the user.
 
-It is possible to use +Packer#write_extended_header+ and +Buffer#write+ directly to achieve the same effect as +ExtType.pack+. However, this requires slightly more caution because it may result in an incorrect output if the length argument supplied to +Packer#write_extended_header+ does not match the actual byte length of the string fed to +Buffer#write+.
+It is possible to use <tt>Packer#write_extended_header</tt> and <tt>Buffer#write</tt> directly to achieve the same effect as <tt>ExtType.pack</tt>. However, this requires slightly more caution because it may result in an incorrect output if the length argument supplied to <tt>Packer#write_extended_header</tt> does not match the actual byte length of the string fed to <tt>Buffer#write</tt>.
 
 === High-level serialization
 
-The default low-level +to_msgpack+ mechanism gives the control of the extended type number **to the packed object**, not to the packer.
+The default low-level <tt>to_msgpack</tt> mechanism gives the control of the extended type number *to the packed object*, not to the packer.
 
 If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number **to the packer**. In that case, the object's serialization method only needs to return the payload as a string, everything else is handled by the packer. For that reason, this approach is called "high-level" packing.
 
