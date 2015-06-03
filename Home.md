@@ -57,13 +57,23 @@ When a class is registered with a packer, the method called on that class instan
     packer = MessagePack::Packer.new
     packer.register_exttype 33, MyClass
 
-To prevent the packer from falling back to the low-level `to_msgpack` mechanism in case of unregistered classes, the packer can be created with the `:unknown_class => false` option: 
+### Handling unregistered classes
+
+By default, registered classes will be handled by the described high-level mechanism, and for unregistered classes the packer will fall back to the low-level `to_msgpack` mechanism. 
+
+To prevent the packer from falling back to `to_msgpack` in case of unregistered classes, the packer can be created with the `:unknown_class => false` option: 
 
     packer = MessagePack::Packer.new :unknown_class => false
 
 A packer created this way will refuse objects of unregistered classes and raise TypeError when such objects are to be packed. 
 
-If some classes still need to be handled by such a packer via the low-level `to_msgpack` mechanism, the can be registered with `nil` _typenr_: 
+
+### Low-level packing of registered classes
+
+If some classes need to be handled by a packer via the low-level mechanism, but 
+- the packer is set up to refuse unknown classes, and/or 
+- a method different from `to_msgpack` should be used,
+the class can be registered with the packer using `nil` _typenr_: 
 
     packer.register_exttype nil, MyClass
 
