@@ -1,0 +1,74 @@
+
+# MessagePack
+
+MessagePack[http://msgpack.org] is an efficient binary serialization format.
+
+# MessagePack-Ruby
+
+This is a fork of [Ruby MessagePack library](https://github.com/msgpack/msgpack-ruby).
+This fork aims to add extended types from the MessagePack specification to the MessagePack-Ruby library.
+
+# Extended Types
+
+## Use cases
+
+* Create serializers and deserializers for types not explicitly supported by the MessagePack specification, like Time or Symbol. 
+* Create serdes mechanism for user-defined classes.
+
+## Serializing to Extended Types
+
+### Low-level serialization
+By default, when a `MessagePack::Packer` instance is requested to pack an object of an unknown class, it will delegate the packing to the object's `to_msgpack` method. 
+
+To be packable, the object needs to respond to the `to_msgpack` method. 
+
+For example: 
+
+    class MyClass
+      def initialize( data )
+          @data = data.to_s
+      end 
+      def to_msgpack( packer )
+          MessagePack::ExtType.pack( packer, 22, @data )
+      end 
+    end
+
+will use extended type number 22 for packing instances of MyClass class and the exttype payload (data) will be whatever is supplied as the only initializer argument of MyClass. 
+
+MessagePack::ExtType.pack hides the low level details of the MessagePack::Packer and MessagePack::Buffer from the user. 
+
+It is possible to use Packer#write_extended_header and Buffer#write directly to achieve the same effect as ExtType.pack.
+
+### High-level serialization
+
+The default low-level `to_msgpack` mechanism gives the control of the extended type number to the packed object and not to the packer. 
+
+If the opposite is desired, it is possible to register classes with a packer and give the control of the extended type number to the packer. 
+
+When a class is registered with a packer, the method called on that class instances is `to_exttype`: 
+
+    class MyClass  # (reusing the initializer from above)
+      def to_exttype( typenr, packer )
+        return @data
+      end
+    end
+    packer = MessagePack::Packer.new
+    packer.register_exttype 33, MyClass
+
+To prevent the packer from falling back to the low-level `to_msgpack` mechanism in case of unregistered classes, the packer can be created with the `:unknown_class => false` option: 
+
+    packer = MessagePack::Packer.new :unknown_class => false
+
+A packer created this way will refuse objects of unregistered classes and raise TypeError when such objects are to be packed. 
+
+If some classes still need to be handled by such a packer via the low-level `to_msgpack` mechanism, the can be registered with `nil` _typenr_: 
+
+    packer.register_exttype nil, MyClass
+
+## Deserializing objects
+
+Use *MessagePack.unpack*:
+
+    require 'msgpack'
+    obj = MessagePack.unpack(msg)
+
