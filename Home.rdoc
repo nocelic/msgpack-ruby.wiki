@@ -44,11 +44,11 @@ It is possible to use <tt>Packer#write_extended_header</tt> and <tt>Buffer#write
 
 === High-level serialization
 
-The default low-level <tt>to_msgpack</tt> mechanism gives the control of the extended type number *to the packed object*, not to the packer.
+The default low-level <tt>to_msgpack</tt> mechanism gives the control of the extended type number <b>to the packed object</b>, not to the packer.
 
-If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number **to the packer**. In that case, the object's serialization method only needs to return the payload as a string, everything else is handled by the packer. For that reason, this approach is called "high-level" packing.
+If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number <b>to the packer</b>. In that case, the object's serialization method only needs to return the payload as a string, everything else is handled by the packer. For that reason, this approach is called "high-level" packing.
 
-When a class is registered with a packer, the method called on that class instances is +to_exttype+:
+When a class is registered with a packer, the method called on that class instances is <tt>to_exttype</tt>:
 
     class MyClass  = (reusing the initializer from above)
       def to_exttype( typenr, packer )
@@ -60,9 +60,9 @@ When a class is registered with a packer, the method called on that class instan
 
 === Handling unregistered classes
 
-By default, registered classes will be handled by the described high-level mechanism, and for unregistered classes the packer will fall back to the low-level +to_msgpack+ mechanism.
+By default, registered classes will be handled by the described high-level mechanism, and for unregistered classes the packer will fall back to the low-level <tt>to_msgpack</tt> mechanism.
 
-To prevent the packer from falling back to +to_msgpack+ in case of unregistered classes, the packer can be created with the +:unknown_class => false+ option:
+To prevent the packer from falling back to <tt>to_msgpack</tt> in case of unregistered classes, the packer can be created with the <tt>:unknown_class => false</tt> option:
 
     packer = MessagePack::Packer.new :unknown_class => false
 
@@ -73,7 +73,7 @@ A packer created this way will refuse objects of unregistered classes and raise 
 
 If some classes need to be handled by a packer via the low-level mechanism, but
 - the packer is set up to refuse unknown classes, and/or
-- a method different from +to_msgpack+ should be used,
+- a method different from <tt>to_msgpack</tt> should be used,
 
 the class can be registered with the packer using +nil+ _typenr_:
 
@@ -94,15 +94,10 @@ Or, if a low-level packing is desired:
 which is equivalent to the even lower-level code:
 
     packer.register_extended(Time, nil) do |time, packer|
-      buff= packer.buffer
+      buff = packer.buffer
       buff.write_extended_header(0x7f, 4)
       buffer.write_uint32(time.to_i)
     end
 
 == Deserializing objects
-
-Use *MessagePack.unpack*:
-
-    require 'msgpack'
-    obj = MessagePack.unpack(msg)
 
