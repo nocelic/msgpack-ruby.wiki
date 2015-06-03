@@ -43,9 +43,9 @@ It is possible to use `Packer#write_extended_header` and `Buffer#write` directly
 
 ### High-level serialization
 
-The default low-level `to_msgpack` mechanism gives the control of the extended type number *to the packed object*, not to the packer. 
+The default low-level `to_msgpack` mechanism gives the control of the extended type number **to the packed object**, not to the packer. 
 
-If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number *to the packer*. 
+If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number **to the packer**. In that case, the object's serialization method only needs to return the payload as a string, everything else is handled by the packer. For that reason, this approach is called "high-level" packing.
 
 When a class is registered with a packer, the method called on that class instances is `to_exttype`: 
 
