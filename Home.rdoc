@@ -75,25 +75,36 @@ If some classes need to be handled by a packer via the low-level mechanism, but
 - the packer is set up to refuse unknown classes, and/or
 - a method different from <tt>to_msgpack</tt> should be used,
 
-the class can be registered with the packer using +nil+ _typenr_:
+the class can be registered with the packer using +register_lowlevel+:
+
+    packer.register_lowlevel MyClass
+
+or, equivalently, the +register_exttype+ method with _typenr_ = +nil+:
 
     packer.register_exttype nil, MyClass
 
-Finally, instead of predefined methods on the registered class, it is possible to register any callable object as the handler of the registered class:
 
-    packer.register_extended(Time, 0x7f) do |typenr, time, packer|
-      [time.to_i].pack("l>")
+=== Callable handlers
+
+Instead of predefined methods on the registered class instances, it is possible to register any callable object as the packing handler.
+Callable objects include bound methods and procs. If a block is given to +register_extended+ / +register_lowlevel+, it will be automatically
+converted to a proc:
+
+    packer.register_exttype(Time, 0x7f) do |typenr, time, packer|
+      [time.to_i].pack("N")
     end
+    packer.exttype Time  #=>  [127, #<Proc:.......>]
 
 Or, if a low-level packing is desired:
 
-    packer.register_extended(Time, nil) do |time, packer|
-      MessagePack::ExtType.pack( packer, 0x7f, [time.to_i].pack("l>") )
+    packer.register_lowlevel(Time) do |time, packer|
+      MessagePack::ExtType.pack( packer, 0x7f, [time.to_i].pack('N') )
     end
+    packer.exttype Time  #=>  [nil, #<Proc:.......>]
 
-which is equivalent to this even lower-level code:
+The above +MessagePack::ExtType.pack+ call is equivalent to this even lower-level code:
 
-    packer.register_extended(Time, nil) do |time, packer|
+    packer.register_lowlevel(Time) do |time, packer|
       buff = packer.buffer
       buff.write_extended_header(0x7f, 4)
       buffer.write_uint32(time.to_i)
@@ -101,11 +112,12 @@ which is equivalent to this even lower-level code:
 
 == Deserializing Extended Types
 
-By default, when a <tt>MessagePack::Unpacker</tt> instance finds extended types in its input stream, it creates a <tt>MessagePack::ExtType</tt> instance holding the type number and raw data found in the input. 
+By default, when a <tt>MessagePack::Unpacker</tt> instance finds extended types in its input stream, it creates a
+<tt>MessagePack::ExtType</tt> instance holding the type number and raw data found in the input.
 
-This default behavior can be modified by assigning to <tt>MessagePack::Unpacker.default_exttype</tt>. For example: 
+This default behavior can be modified by assigning to <tt>MessagePack::Unpacker.default_exttype</tt>. For example:
 
     MessagePack::Unpacker.default_exttype = false
 
-changes the default behavior to raising an <tt>MessagePack::UnpackerError</tt> exception for unknown extended types. 
+changes the default behavior to raising an <tt>MessagePack::UnpackerError</tt> exception for unknown extended types.
 
