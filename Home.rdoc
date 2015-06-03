@@ -66,7 +66,7 @@ To prevent the packer from falling back to <tt>to_msgpack</tt> in case of unregi
 
     packer = MessagePack::Packer.new :unknown_class => false
 
-A packer created this way will refuse objects of unregistered classes and raise TypeError when such objects are to be packed.
+A packer created this way will refuse objects of unregistered classes and will raise TypeError if such objects are attempted to be packed.
 
 
 === Low-level packing of registered classes
@@ -75,11 +75,11 @@ If some classes need to be handled by a packer via the low-level mechanism, but
 - the packer is set up to refuse unknown classes, and/or
 - a method different from <tt>to_msgpack</tt> should be used,
 
-the class can be registered with the packer using +register_lowlevel+:
+the class can be registered with the packer using <tt>register_lowlevel</tt>:
 
     packer.register_lowlevel MyClass
 
-or, equivalently, the +register_exttype+ method with _typenr_ = +nil+:
+or, equivalently, the <tt>register_exttype</tt> method with _typenr_ = +nil+:
 
     packer.register_exttype nil, MyClass
 
@@ -87,7 +87,7 @@ or, equivalently, the +register_exttype+ method with _typenr_ = +nil+:
 === Callable handlers
 
 Instead of predefined methods on the registered class instances, it is possible to register any callable object as the packing handler.
-Callable objects include bound methods and procs. If a block is given to +register_extended+ / +register_lowlevel+, it will be automatically
+Callable objects include bound methods and procs. If a block is given to <tt>register_exttype</tt> / <tt>register_lowlevel</tt>, it will be automatically
 converted to a proc:
 
     packer.register_exttype(Time, 0x7f) do |typenr, time, packer|
@@ -102,7 +102,7 @@ Or, if a low-level packing is desired:
     end
     packer.exttype Time  #=>  [nil, #<Proc:.......>]
 
-The above +MessagePack::ExtType.pack+ call is equivalent to this even lower-level code:
+The above <tt>MessagePack::ExtType.pack</tt> call is equivalent to this even lower-level code:
 
     packer.register_lowlevel(Time) do |time, packer|
       buff = packer.buffer
@@ -112,12 +112,89 @@ The above +MessagePack::ExtType.pack+ call is equivalent to this even lower-leve
 
 == Deserializing Extended Types
 
+=== Default behavior
+
 By default, when a <tt>MessagePack::Unpacker</tt> instance finds extended types in its input stream, it creates a
 <tt>MessagePack::ExtType</tt> instance holding the type number and raw data found in the input.
+
+    unpacker = MessagePack::Unpacker.new
+    unpacker.feed("\xD6@abcd").unpack  #=>  #<MessagePack::ExtType:.... @type=64, @data="abcd">
 
 This default behavior can be modified by assigning to <tt>MessagePack::Unpacker.default_exttype</tt>. For example:
 
     MessagePack::Unpacker.default_exttype = false
 
-changes the default behavior to raising an <tt>MessagePack::UnpackerError</tt> exception for unknown extended types.
+changes the default behavior to raising a <tt>MessagePack::UnpackerError</tt> exception for unknown extended types.
 
+To change the default behavior of just a single <tt>MessagePack::Unpacker</tt> instance, <tt>default_exttype=</tt> can be invoked on that instance:
+
+    unpacker = MessagePack::Unpacker.new
+    unpacker.default_exttype = false
+
+or it can be created with the <tt>:default_exttype</tt> option:
+
+    unpacker = MessagePack::Unpacker.new :default_exttype => false
+
+
+=== Registered types
+
+To alter the behavior of <tt>MessagePack::Unpacker</tt> instances for specific extended types, their handler can be registered with <tt>register_exttype</tt>:
+
+    class MyClass
+      def initialize( data )
+          @data = data.to_s
+      end
+      def self.from_exttype( type, data, unpacker )
+          self.new data
+      end
+    end
+    unpacker = MessagePack::Unpacker.new
+    unpacker.register_exttype 22, MyClass
+
+The above code will instruct the unpacker to call <tt>from_exttype</tt> method of the <tt>MyClass</tt> class when it needs to unpack extended type nr 22.
+
+The data argument passed to the <tt>from_exttype</tt> method contains already unpacked extended type payload as a string.
+
+To register a type on the global level, <tt>MessagePack::Unpacker.register_exttype</tt>:
+
+    MessagePack::Unpacker.register_exttype 22, MyClass
+
+Such a registration will be available to all <tt>MessagePack::Unpacker</tt> instances, unless they override it on instance basis.
+
+
+=== Lookup Chain
+
+So far we have seen per-instance and global extended type registration, as well as the per-instance and global defaults.
+
+The exact lookup chain is as follows:
+
+    1.  self.exttype( typenr )
+    2.  self.default_exttype
+    3.  Unpacker.exttype( typenr )
+    4.  Unpacker.default_exttype
+
+where +self+ is a <tt>MessagePack::Unpacker</tt> instance and +typenr+ is the extended type number found in the input stream.
+
+The search proceeds down the lookup chain until a non-nil value is found.
+
+To find out how an extended type _typenr_ would be unpacked, <tt>resolve_exttype</tt> method can be used:
+
+    unpacker.resolve_exttype 22  #=>  MyClass
+
+If <tt>resolve_exttype</tt> returns +nil+ for an extended type _typenr_, an attempt to unpack such an extended
+type will result in an UnpackerError exception.
+
+
+=== Callable handlers
+
+Instead of predefined class methods, it is possible to register any callable object (e,g, Method or Proc) as the unpacking handler.
+
+If a block is given to <tt>register_exttype<tt>, it will be automatically converted to a proc:
+
+    unpacker.register_exttype( 0x7f) do |type, data, unpacker|
+      if data.length != 4
+        raise MessagePack::MalformedFormatError, "Expected 4 bytes for Extended type 0x7f but got #{data.size} bytes"
+      end
+      Time.at(*data.unpack('N'))
+    end
+    unpacker.feed("\xD6\x7FUo\x90\xA6").unpack  #=>  2015-06-04 01:41:26 0200
