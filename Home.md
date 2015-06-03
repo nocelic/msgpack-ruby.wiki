@@ -6,7 +6,7 @@ MessagePack[http://msgpack.org] is an efficient binary serialization format.
 # MessagePack-Ruby
 
 This is a fork of [Ruby MessagePack library](https://github.com/msgpack/msgpack-ruby).
-This fork aims to add extended types from the MessagePack specification to the MessagePack-Ruby library.
+It aims to add the support for extended types from the MessagePack specification to the MessagePack-Ruby library.
 
 # Extended Types
 
