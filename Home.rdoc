@@ -19,9 +19,9 @@ It aims to add the support for extended types from the MessagePack specification
 == Serializing to Extended Types
 
 === Low-level serialization
-By default, when a `MessagePack::Packer` instance is requested to pack an object of an unknown class, it will delegate the packing to the object's `to_msgpack` method.
+By default, when a +MessagePack::Packer+ instance is requested to pack an object of an unknown class, it will delegate the packing to the object's +to_msgpack+ method.
 
-To be packable, the object needs to respond to the `to_msgpack` method.
+To be packable, the object needs to respond to the +to_msgpack+ method.
 
 For example:
 
@@ -37,17 +37,17 @@ For example:
 will use extended type number 22 for packing instances of MyClass class.
 In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of MyClass.
 
-`MessagePack::ExtType.pack` hides the low level details of the `MessagePack::Packer` and `MessagePack::Buffer` from the user.
++MessagePack::ExtType.pack+ hides the low level details of the +MessagePack::Packer+ and +MessagePack::Buffer+ from the user.
 
-It is possible to use `Packer#write_extended_header` and `Buffer#write` directly to achieve the same effect as `ExtType.pack`. However, this requires slightly more caution because it may result in an incorrect output if the length argument supplied to `Packer#write_extended_header` does not match the actual byte length of the string fed to `Buffer#write`.
+It is possible to use +Packer#write_extended_header+ and +Buffer#write+ directly to achieve the same effect as +ExtType.pack+. However, this requires slightly more caution because it may result in an incorrect output if the length argument supplied to +Packer#write_extended_header+ does not match the actual byte length of the string fed to +Buffer#write+.
 
 === High-level serialization
 
-The default low-level `to_msgpack` mechanism gives the control of the extended type number **to the packed object**, not to the packer.
+The default low-level +to_msgpack+ mechanism gives the control of the extended type number **to the packed object**, not to the packer.
 
 If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number **to the packer**. In that case, the object's serialization method only needs to return the payload as a string, everything else is handled by the packer. For that reason, this approach is called "high-level" packing.
 
-When a class is registered with a packer, the method called on that class instances is `to_exttype`:
+When a class is registered with a packer, the method called on that class instances is +to_exttype+:
 
     class MyClass  = (reusing the initializer from above)
       def to_exttype( typenr, packer )
@@ -59,9 +59,9 @@ When a class is registered with a packer, the method called on that class instan
 
 === Handling unregistered classes
 
-By default, registered classes will be handled by the described high-level mechanism, and for unregistered classes the packer will fall back to the low-level `to_msgpack` mechanism.
+By default, registered classes will be handled by the described high-level mechanism, and for unregistered classes the packer will fall back to the low-level +to_msgpack+ mechanism.
 
-To prevent the packer from falling back to `to_msgpack` in case of unregistered classes, the packer can be created with the `:unknown_class => false` option:
+To prevent the packer from falling back to +to_msgpack+ in case of unregistered classes, the packer can be created with the +:unknown_class => false+ option:
 
     packer = MessagePack::Packer.new :unknown_class => false
 
@@ -72,9 +72,9 @@ A packer created this way will refuse objects of unregistered classes and raise 
 
 If some classes need to be handled by a packer via the low-level mechanism, but
 - the packer is set up to refuse unknown classes, and/or
-- a method different from `to_msgpack` should be used,
+- a method different from +to_msgpack+ should be used,
 
-the class can be registered with the packer using `nil` _typenr_:
+the class can be registered with the packer using +nil+ _typenr_:
 
     packer.register_exttype nil, MyClass
 
