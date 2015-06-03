@@ -35,7 +35,7 @@ For example:
     end
 
 will use extended type number 22 for packing instances of MyClass class.
-In this particular case, the exttype data (payload) will be whatever is supplied to the initializer of MyClass. 
+In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of MyClass. 
 
 MessagePack::ExtType.pack hides the low level details of the MessagePack::Packer and MessagePack::Buffer from the user. 
 
