@@ -90,24 +90,24 @@ Instead of predefined methods on the registered class instances, it is possible 
 Callable objects include bound methods and procs. If a block is given to <tt>register_exttype</tt> / <tt>register_lowlevel</tt>, it will be automatically
 converted to a proc:
 
-    packer.register_exttype(Time, 0x7f) do |typenr, time, packer|
+    packer.register_exttype( Time, 0x7f ) do |typenr, time, packer|
       [time.to_i].pack("N")
     end
     packer.exttype Time  #=>  [127, #<Proc:.......>]
 
 Or, if a low-level packing is desired:
 
-    packer.register_lowlevel(Time) do |time, packer|
+    packer.register_lowlevel( Time ) do |time, packer|
       MessagePack::ExtType.pack( packer, 0x7f, [time.to_i].pack('N') )
     end
     packer.exttype Time  #=>  [nil, #<Proc:.......>]
 
 The above <tt>MessagePack::ExtType.pack</tt> call is equivalent to this even lower-level code:
 
-    packer.register_lowlevel(Time) do |time, packer|
+    packer.register_lowlevel( Time ) do |time, packer|
       buff = packer.buffer
-      buff.write_extended_header(0x7f, 4)
-      buffer.write_uint32(time.to_i)
+      buff.write_extended_header( 0x7f, 4 )
+      buffer.write_uint32( time.to_i )
     end
 
 == Deserializing Extended Types
@@ -118,7 +118,7 @@ By default, when a <tt>MessagePack::Unpacker</tt> instance finds extended types 
 <tt>MessagePack::ExtType</tt> instance holding the type number and raw data found in the input.
 
     unpacker = MessagePack::Unpacker.new
-    unpacker.feed("\xD6@abcd").unpack  #=>  #<MessagePack::ExtType:.... @type=64, @data="abcd">
+    unpacker.feed( "\xD6@abcd" ).unpack  #=>  #<MessagePack::ExtType:.... @type=64, @data="abcd">
 
 This default behavior can be modified by assigning to <tt>MessagePack::Unpacker.default_exttype</tt>. For example:
 
@@ -191,10 +191,10 @@ Instead of predefined class methods, it is possible to register any callable obj
 
 If a block is given to <tt>register_exttype<tt>, it will be automatically converted to a proc:
 
-    unpacker.register_exttype( 0x7f) do |type, data, unpacker|
+    unpacker.register_exttype( 0x7f ) do |type, data, unpacker|
       if data.length != 4
         raise MessagePack::MalformedFormatError, "Expected 4 bytes for Extended type 0x7f but got #{data.size} bytes"
       end
-      Time.at(*data.unpack('N'))
+      Time.at( *data.unpack('N') )
     end
-    unpacker.feed("\xD6\x7FUo\x90\xA6").unpack  #=>  2015-06-04 01:41:26 0200
+    unpacker.feed( "\xD6\x7FUo\x90\xA6" ).unpack  #=>  2015-06-04 01:41:26 0200
