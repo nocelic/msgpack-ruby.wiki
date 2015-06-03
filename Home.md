@@ -1,7 +1,7 @@
 
 # MessagePack
 
-MessagePack[http://msgpack.org] is an efficient binary serialization format.
+[MessagePack](http://msgpack.org) is an efficient binary serialization format.
 
 # MessagePack-Ruby
 
