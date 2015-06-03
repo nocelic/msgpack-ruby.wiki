@@ -35,8 +35,8 @@ For example:
       end
     end
 
-will use extended type number 22 for packing instances of MyClass class.
-In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of MyClass.
+will use extended type number 22 for packing instances of +MyClass+ class.
+In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of +MyClass+.
 
 <tt>MessagePack::ExtType.pack</tt> hides the low level details of the <tt>MessagePack::Packer</tt> and <tt>MessagePack::Buffer</tt> from the user.
 
@@ -159,7 +159,7 @@ To register a type on the global level, <tt>MessagePack::Unpacker.register_extty
 
     MessagePack::Unpacker.register_exttype 22, MyClass
 
-Such a registration will be available to all <tt>MessagePack::Unpacker</tt> instances, unless they override it on instance basis.
+Such a registration will be available to all <tt>MessagePack::Unpacker</tt> instances, unless they override it on per-instance basis.
 
 
 === Lookup Chain
