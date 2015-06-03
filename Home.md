@@ -14,7 +14,7 @@ It aims to add the support for extended types from the MessagePack specification
 ## Use cases
 
 * Create serializers and deserializers for types not explicitly supported by the MessagePack specification, like Time or Symbol. 
-* Create serdes mechanism for user-defined classes.
+* Create SerDes mechanism for user-defined classes.
 
 ## Serializing to Extended Types
 
