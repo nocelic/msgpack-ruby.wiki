@@ -39,7 +39,7 @@ In this particular case, the extended type data (payload) will be whatever is su
 
 `MessagePack::ExtType.pack` hides the low level details of the `MessagePack::Packer` and `MessagePack::Buffer` from the user. 
 
-It is possible to use `Packer#write_extended_header` and `Buffer#write` directly to achieve the same effect as `ExtType.pack`. This requires more caution because it may result in an incorrect output if the length argument supplied to `Packer#write_extended_header` does not match the actual byte length of the string fed to `Buffer#write`.
+It is possible to use `Packer#write_extended_header` and `Buffer#write` directly to achieve the same effect as `ExtType.pack`. However, this requires slightly more caution because it may result in an incorrect output if the length argument supplied to `Packer#write_extended_header` does not match the actual byte length of the string fed to `Buffer#write`.
 
 ### High-level serialization
 
