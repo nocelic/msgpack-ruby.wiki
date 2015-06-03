@@ -6,6 +6,7 @@
 # MessagePack-Ruby
 
 This is a fork of [Ruby MessagePack library](https://github.com/msgpack/msgpack-ruby).
+
 It aims to add the support for extended types from the MessagePack specification to the MessagePack-Ruby library.
 
 # Extended Types
