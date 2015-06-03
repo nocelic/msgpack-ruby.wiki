@@ -73,6 +73,7 @@ A packer created this way will refuse objects of unregistered classes and raise 
 If some classes need to be handled by a packer via the low-level mechanism, but 
 - the packer is set up to refuse unknown classes, and/or 
 - a method different from `to_msgpack` should be used,
+
 the class can be registered with the packer using `nil` _typenr_: 
 
     packer.register_exttype nil, MyClass
