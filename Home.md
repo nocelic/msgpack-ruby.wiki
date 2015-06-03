@@ -37,9 +37,9 @@ For example:
 will use extended type number 22 for packing instances of MyClass class.
 In this particular case, the extended type data (payload) will be whatever is supplied to the initializer of MyClass. 
 
-MessagePack::ExtType.pack hides the low level details of the MessagePack::Packer and MessagePack::Buffer from the user. 
+`MessagePack::ExtType.pack` hides the low level details of the `MessagePack::Packer` and `MessagePack::Buffer` from the user. 
 
-It is possible to use Packer#write_extended_header and Buffer#write directly to achieve the same effect as ExtType.pack.
+It is possible to use `Packer#write_extended_header` and `Buffer#write` directly to achieve the same effect as `ExtType.pack`. This requires more caution because it may result in an incorrect output if the length argument supplied to `Packer#write_extended_header` does not match the actual byte length of the string fed to `Buffer#write`.
 
 ### High-level serialization
 
