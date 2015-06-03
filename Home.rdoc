@@ -91,7 +91,7 @@ Or, if a low-level packing is desired:
       MessagePack::ExtType.pack( packer, 0x7f, [time.to_i].pack("l>") )
     end
 
-which is equivalent to the even lower-level code:
+which is equivalent to this even lower-level code:
 
     packer.register_extended(Time, nil) do |time, packer|
       buff = packer.buffer
@@ -99,5 +99,13 @@ which is equivalent to the even lower-level code:
       buffer.write_uint32(time.to_i)
     end
 
-== Deserializing objects
+== Deserializing Extended Types
+
+By default, when a <tt>MessagePack::Unpacker</tt> instance finds extended types in its input stream, it creates a <tt>MessagePack::ExtType</tt> instance holding the type number and raw data found in the input. 
+
+This default behavior can be modified by assigning to <tt>MessagePack::Unpacker.default_exttype</tt>. For example: 
+
+    MessagePack::Unpacker.default_exttype = false
+
+changes the default behavior to raising an <tt>MessagePack::UnpackerError</tt> exception for unknown extended types. 
 
