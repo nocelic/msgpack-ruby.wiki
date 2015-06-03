@@ -43,9 +43,9 @@ It is possible to use `Packer#write_extended_header` and `Buffer#write` directly
 
 ### High-level serialization
 
-The default low-level `to_msgpack` mechanism gives the control of the extended type number to the packed object and not to the packer. 
+The default low-level `to_msgpack` mechanism gives the control of the extended type number to the packed object, and not to the packer. 
 
-If the opposite is desired, it is possible to register classes with a packer and give the control of the extended type number to the packer. 
+If the opposite is desired, it is possible to register classes with a packer and this way give the control of the extended type number to the packer. 
 
 When a class is registered with a packer, the method called on that class instances is `to_exttype`: 
 
@@ -66,6 +66,26 @@ A packer created this way will refuse objects of unregistered classes and raise 
 If some classes still need to be handled by such a packer via the low-level `to_msgpack` mechanism, the can be registered with `nil` _typenr_: 
 
     packer.register_exttype nil, MyClass
+
+Finally, instead of predefined methods on the registered class, it is possible to register any callable object as the handler of the registered class: 
+
+    packer.register_extended(Time, 0x7f) do |typenr, time, packer|
+      [time.to_i].pack("l>")
+    end
+
+Or, if a low-level packing is desired: 
+    
+    packer.register_extended(Time, nil) do |time, packer|
+      MessagePack::ExtType.pack( packer, 0x7f, [time.to_i].pack("l>") )
+    end
+
+which is equivalent to the even lower-level code: 
+    
+    packer.register_extended(Time, nil) do |time, packer|
+      buff= packer.buffer
+      buff.write_extended_header(0x7f, 4)
+      buffer.write_uint32(time.to_i)
+    end
 
 ## Deserializing objects
 
