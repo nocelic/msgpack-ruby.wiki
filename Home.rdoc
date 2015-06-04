@@ -50,7 +50,7 @@ If the opposite is desired, it is possible to register classes with a packer and
 
 When a class is registered with a packer, the method called on that class instances is <tt>to_exttype</tt>:
 
-    class MyClass  = (reusing the initializer from above)
+    class MyClass  # (reusing the initializer from above)
       def to_exttype
         return @data
       end
