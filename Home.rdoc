@@ -108,7 +108,7 @@ The above <tt>MessagePack::ExtType.pack</tt> call is equivalent to this even low
     packer.register_lowlevel( Time ) do |time, packer|
       buff = packer.buffer
       buff.write_extended_header( 0x7f, 4 )
-      buffer.write_uint32( time.to_i )
+      buffer.write( [time.to_i].pack('N') )
     end
 
 == Deserializing Extended Types
