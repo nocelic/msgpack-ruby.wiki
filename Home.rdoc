@@ -139,7 +139,7 @@ or it can be created with the <tt>:default_exttype</tt> option:
 
 === Registered types
 
-To alter the behavior of <tt>MessagePack::Unpacker</tt> instances for specific extended types, their handler can be registered with <tt>register_exttype</tt>:
+To alter the behavior of <tt>MessagePack::Unpacker</tt> instances for specific extended types, the corresponding handler can be registered with <tt>register_exttype</tt>:
 
     class MyClass
       def initialize( data )
